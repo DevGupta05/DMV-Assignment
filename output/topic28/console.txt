@@ -1,0 +1,250 @@
+
+================================================================================
+0. MULTI-SOURCE SCHEMA INTEGRATION + ENTITY/CONFLICT RESOLUTION
+================================================================================
+JSON flattened: (13, 5) | duplicate state entries: 1
+Integrated schema: ['case_id', 'year', 'case_type', 'victim_age', 'accused_known', 'fir_delay_days', 'medical_within_24h', 'dna_collected', 'forensic_delay_days', 'chargesheet_days', 'trial_days', 'adjournments', 'hostile_witness', 'victim_counselling', 'special_court', 'convicted', 'trial_months', 'state', 'fsl_labs', 'special_courts']
+
+================================================================================
+1. DATA EXPLORATION (structured CSV + semi-structured JSON already merged)
+================================================================================
+Shape: (6030, 20)
+case_id                  int64
+year                     int64
+case_type                  str
+victim_age             float64
+accused_known              str
+fir_delay_days         float64
+medical_within_24h         str
+dna_collected              str
+forensic_delay_days    float64
+chargesheet_days       float64
+trial_days             float64
+adjournments             int64
+hostile_witness            str
+victim_counselling         str
+special_court              str
+convicted                int64
+trial_months           float64
+state                      str
+fsl_labs                 int64
+special_courts           int64
+                      count    mean     std    min     25%     50%     75%      max
+victim_age           5852.0   22.96   13.68   3.00   11.00   20.00   35.00    49.00
+fir_delay_days       5695.0    4.43    5.65   0.08    1.36    2.69    5.24   100.96
+forensic_delay_days  5511.0   43.90   29.17   4.98   24.52   36.27   55.13   342.02
+chargesheet_days     6030.0   88.09   26.48  13.34   70.26   87.61  105.64   177.51
+trial_days           6030.0  457.50  359.25  11.38  276.37  394.49  557.77  8537.11
+adjournments         6030.0    7.35    4.84   0.00    4.00    6.00   10.00    51.00
+trial_months         6030.0   15.05   11.83   0.42    9.08   13.00   18.35   281.39
+fsl_labs             6030.0    4.12    1.70   1.00    3.00    4.00    6.00     7.00
+special_courts       6030.0   37.64   14.75   8.00   27.00   40.00   49.00    57.00
+
+Target 'convicted' distribution:
+convicted
+0    0.707
+1    0.293
+
+================================================================================
+2. VERACITY AUDIT
+================================================================================
+                     missing_%  n_unique
+case_id                   0.00      6000
+year                      0.00         6
+case_type                 0.00         2
+victim_age                2.95        47
+accused_known             0.00         2
+fir_delay_days            5.56      5667
+medical_within_24h        0.00         2
+dna_collected             0.00         2
+forensic_delay_days       8.61      5483
+chargesheet_days          0.00      6000
+trial_days                0.00      6000
+adjournments              0.00        36
+hostile_witness           0.00         2
+victim_counselling        0.00         2
+special_court             0.00         2
+convicted                 0.00         2
+trial_months              0.00      6000
+state                     0.00        12
+fsl_labs                  0.00         7
+special_courts            0.00        12
+
+Duplicate records on 'case_id': 30
+Impossible negative values:
+ Series([], )
+
+================================================================================
+3. MISSING-VALUE IMPUTATION (benchmark on artificially hidden values)
+================================================================================
+mean          30.724
+median        31.618
+knn           31.191
+regression    28.879
+--> Best method for 'forensic_delay_days': regression
+Missing after cleaning: 0
+NOTE: this globally-imputed frame is for EDA only; the ML pipeline in step 10 re-imputes inside each CV fold (leakage-free).
+
+================================================================================
+4. OUTLIER DETECTION (Z-score & Tukey IQR fences)
+================================================================================
+                     z_gt_3  iqr_outliers  lower_fence  upper_fence
+column                                                             
+trial_days               40           221      -147.09       981.49
+forensic_delay_days     102           288       -17.61        97.20
+chargesheet_days         10            38        17.38       158.60
+Handled by winsorising to the IQR fences (new *_capped columns).
+
+================================================================================
+5. NOISE SMOOTHING VIA EQUAL-DEPTH BINNING
+================================================================================
+   original  by_mean  by_median  by_boundary
+0    430.85   421.16     421.85       448.23
+1    482.12   482.06     481.46       448.40
+2    934.05  1104.25     910.58       763.44
+3    326.37   322.76     323.67       346.34
+4    251.94   275.20     276.12       250.21
+5    183.56   142.42     148.91       192.03
+6    847.35  1104.25     910.58       763.44
+7   1024.51  1104.25     910.58       763.44
+Std-dev original vs by_mean: 359.72 -> 262.87
+
+================================================================================
+6. REDUNDANCY TESTS (Pearson r for numeric, chi-square for categorical)
+================================================================================
+Redundant pair: trial_days ~ trial_months (r=1.000) -> dropping 'trial_months'
+
+Chi-square test of each categorical feature vs target:
+                      chi2  dof       p_value  significant
+feature                                                   
+hostile_witness     211.60    1  6.160033e-48         True
+dna_collected       171.22    1  4.004265e-39         True
+victim_counselling   79.43    1  4.996891e-19         True
+medical_within_24h   76.88    1  1.818196e-18         True
+special_court        19.99    1  7.788097e-06         True
+state                41.50   11  1.974745e-05         True
+accused_known         3.04    1  8.122107e-02        False
+case_type             0.00    1  9.642805e-01        False
+
+================================================================================
+7. DATA REDUCTION
+================================================================================
+Explained variance ratio: [0.201 0.168 0.129 0.127 0.124 0.119 0.081 0.05 ]
+PCA: 8 features -> 8 components keep >=95% variance
+Haar wavelet (3 levels, keep 25% coeffs) on 'trial_days': RMSE=135.76 (4x compression)
+Parametric numerosity reduction: trial_days = 131.20 + 44.42*adjournments (R^2=0.357); 2 parameters replace 6000 values
+k-Means numerosity reduction: 6000 rows -> 50 centroids (inertia=13275)
+Stratified 20% sample (1200 rows). Target rate full=0.293 sample=0.293
+
+================================================================================
+8. NORMALISATION & DISCRETISATION
+================================================================================
+          count     mean      std     min      25%      50%      75%       max
+raw      6000.0  457.569  359.720  11.383  276.129  394.458  558.273  8537.107
+minmax   6000.0    0.052    0.042   0.000    0.031    0.045    0.064     1.000
+zscore   6000.0    0.000    1.000  -1.240   -0.504   -0.175    0.280    22.462
+robust   6000.0    0.224    1.275  -1.358   -0.419    0.000    0.581    28.860
+decimal  6000.0    0.046    0.036   0.001    0.028    0.039    0.056     0.854
+Supervised cut-points: [254.3 337.9 663.6]
+                    count   mean
+bin_supervised                  
+(-inf, 254.267]      1238  0.411
+(254.267, 337.945]   1056  0.330
+(337.945, 663.639]   2783  0.268
+(663.639, inf]        923  0.169
+
+================================================================================
+9. OLAP DATA-CUBE OPERATIONS
+================================================================================
+ROLL-UP (state level):
+                count   mean
+state                       
+Uttar Pradesh     515  0.243
+Bihar             523  0.245
+West Bengal       502  0.255
+Punjab            491  0.275
+Maharashtra       514  0.280
+Madhya Pradesh    497  0.286
+Haryana           519  0.291
+Gujarat           465  0.305
+Delhi             469  0.309
+Tamil Nadu        523  0.317
+Rajasthan         458  0.349
+Kerala            524  0.370
+
+DRILL-DOWN (state x year):
+year            2018  2019  2020  2021  2022  2023
+state                                             
+Bihar           0.21  0.35  0.23  0.21  0.26  0.23
+Delhi           0.29  0.36  0.43  0.33  0.21  0.25
+Gujarat         0.32  0.29  0.24  0.26  0.30  0.44
+Haryana         0.32  0.30  0.27  0.25  0.27  0.33
+Kerala          0.31  0.30  0.39  0.43  0.43  0.38
+Madhya Pradesh  0.26  0.30  0.33  0.36  0.25  0.22
+
+SLICE (year==2023):
+case_type
+POCSO    0.276
+Rape     0.307
+
+DICE (top-3 states ['Kerala', 'Bihar', 'Tamil Nadu'], last 3 years):
+case_type   POCSO   Rape
+state                   
+Bihar       0.270  0.197
+Kerala      0.408  0.418
+Tamil Nadu  0.302  0.342
+
+PIVOT (rotate: category x state):
+state      Bihar  Delhi  Gujarat  Haryana  Kerala
+case_type                                        
+POCSO       0.27   0.30     0.29     0.25    0.35
+Rape        0.23   0.31     0.31     0.32    0.38
+
+================================================================================
+10. LEAKAGE-FREE scikit-learn PIPELINE
+================================================================================
+Numeric features : ['victim_age', 'fir_delay_days', 'forensic_delay_days', 'chargesheet_days', 'trial_days', 'adjournments', 'fsl_labs', 'special_courts']
+Categorical      : ['case_type', 'state', 'accused_known', 'medical_within_24h', 'dna_collected', 'hostile_witness', 'victim_counselling', 'special_court']
+Excluded (leakage/redundant): ['trial_months']
+LogisticRegression: CV AUC=0.711+/-0.008  F1=0.538
+RandomForest: CV AUC=0.692+/-0.008  F1=0.506
+
+Hold-out test (RandomForest):  AUC = 0.707
+              precision    recall  f1-score   support
+
+           0      0.815     0.709     0.758      1060
+           1      0.466     0.611     0.529       440
+
+    accuracy                          0.681      1500
+   macro avg      0.640     0.660     0.644      1500
+weighted avg      0.712     0.681     0.691      1500
+
+Confusion matrix:
+ [[752 308]
+ [171 269]]
+
+Top drivers:
+ trial_days             0.127
+fir_delay_days         0.095
+forensic_delay_days    0.094
+chargesheet_days       0.093
+adjournments           0.084
+victim_age             0.073
+hostile_witness_Yes    0.045
+special_courts         0.043
+
+================================================================================
+11. ONE-WAY ANOVA
+================================================================================
+H0: mean trial_days is equal across all 'state' groups
+F = 9.04, p = 3.21e-16 -> REJECT H0
+
+================================================================================
+12. EDA CHARTS saved to output/topic28
+================================================================================
+Saved 01_hist_ecdf, 02_box_violin, 03_correlation, 04_scree
+
+================================================================================
+13. EXECUTIVE DASHBOARD
+================================================================================
+Saved output/topic28/dashboard.png

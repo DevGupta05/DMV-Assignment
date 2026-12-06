@@ -1,0 +1,242 @@
+
+================================================================================
+0. MULTI-SOURCE SCHEMA INTEGRATION + ENTITY/CONFLICT RESOLUTION
+================================================================================
+JSON flattened: (13, 5) | duplicate state entries: 1
+Integrated schema: ['case_id', 'court_type', 'crime_category', 'stage', 'adjournments', 'witnesses', 'accused_absconding', 'forensic_report_pending', 'caseload_per_judge', 'age_days', 'filed_year', 'long_pending', 'age_months', 'state', 'vacancy_pct', 'judges_per_million']
+
+================================================================================
+1. DATA EXPLORATION (structured CSV + semi-structured JSON already merged)
+================================================================================
+Shape: (8040, 16)
+case_id                      int64
+court_type                     str
+crime_category                 str
+stage                          str
+adjournments               float64
+witnesses                  float64
+accused_absconding             str
+forensic_report_pending        str
+caseload_per_judge         float64
+age_days                   float64
+filed_year                   int64
+long_pending                 int64
+age_months                 float64
+state                          str
+vacancy_pct                float64
+judges_per_million         float64
+                     count    mean     std     min     25%     50%     75%      max
+adjournments        7736.0    8.02    2.89    0.00    6.00    8.00   10.00    21.00
+witnesses           7619.0    6.99    2.46    1.00    5.00    7.00    9.00    18.00
+caseload_per_judge  7469.0  652.45  275.58  113.83  458.19  603.74  784.50  2660.22
+age_days            8040.0  513.29  422.88   41.00  270.10  412.20  631.52  9985.98
+age_months          8040.0   16.88   13.92    1.31    8.86   13.55   20.74   333.00
+vacancy_pct         8040.0   24.80    9.93    7.28   17.71   19.84   37.52    39.31
+judges_per_million  8040.0   17.07    4.89    8.04   10.38   18.59   20.27    24.23
+
+Target 'long_pending' distribution:
+long_pending
+1    0.573
+0    0.427
+
+================================================================================
+2. VERACITY AUDIT
+================================================================================
+                         missing_%  n_unique
+case_id                       0.00      8000
+court_type                    0.00         4
+crime_category                0.00         6
+stage                         0.00         5
+adjournments                  3.78        22
+witnesses                     5.24        18
+accused_absconding            0.00         2
+forensic_report_pending       0.00         2
+caseload_per_judge            7.10      7430
+age_days                      0.00      8000
+filed_year                    0.00        11
+long_pending                  0.00         2
+age_months                    0.00      8000
+state                         0.00        12
+vacancy_pct                   0.00        12
+judges_per_million            0.00        12
+
+Duplicate records on 'case_id': 40
+Impossible negative values:
+ Series([], )
+
+================================================================================
+3. MISSING-VALUE IMPUTATION (benchmark on artificially hidden values)
+================================================================================
+mean          268.229
+median        277.108
+knn           299.745
+regression    268.351
+--> Best method for 'caseload_per_judge': mean
+Missing after cleaning: 0
+NOTE: this globally-imputed frame is for EDA only; the ML pipeline in step 10 re-imputes inside each CV fold (leakage-free).
+
+================================================================================
+4. OUTLIER DETECTION (Z-score & Tukey IQR fences)
+================================================================================
+                    z_gt_3  iqr_outliers  lower_fence  upper_fence
+column                                                            
+age_days               112           391      -272.07      1173.81
+caseload_per_judge     112           313        23.27      1212.50
+adjournments            31            31         0.00        16.00
+Handled by winsorising to the IQR fences (new *_capped columns).
+
+================================================================================
+5. NOISE SMOOTHING VIA EQUAL-DEPTH BINNING
+================================================================================
+   original  by_mean  by_median  by_boundary
+0    162.88   146.02     151.53       188.40
+1    815.76   802.38     800.84       921.60
+2    272.13   269.90     270.13       295.63
+3    306.80   323.44     323.66       295.63
+4    962.06  1387.28    1165.52       921.68
+5    351.37   380.61     381.03       351.19
+6    152.54   146.02     151.53       188.40
+7    549.32   527.64     526.86       574.87
+Std-dev original vs by_mean: 423.34 -> 346.82
+
+================================================================================
+6. REDUNDANCY TESTS (Pearson r for numeric, chi-square for categorical)
+================================================================================
+Redundant pair: age_days ~ age_months (r=1.000) -> dropping 'age_months'
+
+Chi-square test of each categorical feature vs target:
+                           chi2  dof        p_value  significant
+feature                                                         
+forensic_report_pending  547.86    1  3.669147e-121         True
+court_type               474.88    3  1.325294e-102         True
+state                    322.66   11   1.457434e-62         True
+accused_absconding       109.89    1   1.038129e-25         True
+crime_category            46.94    5   5.849881e-09         True
+stage                      0.41    4   9.815251e-01        False
+
+================================================================================
+7. DATA REDUCTION
+================================================================================
+Explained variance ratio: [0.233 0.192 0.166 0.164 0.134 0.11 ]
+PCA: 6 features -> 6 components keep >=95% variance
+Haar wavelet (3 levels, keep 25% coeffs) on 'age_days': RMSE=197.82 (4x compression)
+Parametric numerosity reduction: age_days = 379.52 + 16.71*adjournments (R^2=0.013); 2 parameters replace 8000 values
+k-Means numerosity reduction: 8000 rows -> 50 centroids (inertia=10680)
+Stratified 20% sample (1600 rows). Target rate full=0.574 sample=0.573
+
+================================================================================
+8. NORMALISATION & DISCRETISATION
+================================================================================
+          count     mean      std     min      25%      50%      75%       max
+raw      8000.0  513.480  423.337  41.002  270.139  412.004  631.609  9985.981
+minmax   8000.0    0.048    0.043   0.000    0.023    0.037    0.059     1.000
+zscore   8000.0    0.000    1.000  -1.116   -0.575   -0.240    0.279    22.377
+robust   8000.0    0.281    1.171  -1.026   -0.392    0.000    0.608    26.486
+decimal  8000.0    0.051    0.042   0.004    0.027    0.041    0.063     0.999
+Supervised cut-points: [ 365.1  616.2 1132.2]
+                     count   mean
+bin_supervised                   
+(-inf, 365.067]       3398  0.000
+(365.067, 616.249]    2492  1.000
+(616.249, 1132.244]   1674  0.998
+(1132.244, inf]        436  0.975
+
+================================================================================
+9. OLAP DATA-CUBE OPERATIONS
+================================================================================
+ROLL-UP (state level):
+                count   mean
+state                       
+Delhi             636  0.406
+Maharashtra       673  0.447
+Haryana           687  0.502
+Kerala            696  0.522
+West Bengal       660  0.526
+Punjab            674  0.530
+Rajasthan         626  0.564
+Bihar             679  0.588
+Madhya Pradesh    658  0.695
+Tamil Nadu        708  0.696
+Uttar Pradesh     685  0.701
+Gujarat           618  0.704
+
+DRILL-DOWN (state x year):
+filed_year      2010  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023
+state                                                                           
+Bihar            NaN   NaN   NaN   NaN   1.0   1.0   1.0   1.0   1.0   1.0  0.50
+Delhi            NaN   NaN   NaN   1.0   NaN   NaN   1.0   1.0   1.0   1.0  0.36
+Gujarat          NaN   1.0   1.0   NaN   1.0   1.0   1.0   1.0   1.0   1.0  0.57
+Haryana          NaN   NaN   NaN   NaN   NaN   1.0   1.0   1.0   1.0   1.0  0.42
+Kerala           NaN   NaN   NaN   NaN   1.0   1.0   1.0   1.0   1.0   1.0  0.45
+Madhya Pradesh   1.0   NaN   NaN   1.0   1.0   1.0   1.0   1.0   1.0   1.0  0.58
+
+SLICE (filed_year==2023):
+court_type
+Fast Track Special Court    0.328
+Magistrate Court            0.532
+POCSO Special Court         0.439
+Sessions Court              0.586
+
+DICE (top-3 states ['Tamil Nadu', 'Kerala', 'Haryana'], last 3 years):
+court_type  Fast Track Special Court  Magistrate Court  POCSO Special Court  Sessions Court
+state                                                                                      
+Haryana                        0.266             0.465                0.426           0.681
+Kerala                         0.260             0.643                0.441           0.646
+Tamil Nadu                     0.546             0.709                0.610           0.812
+
+PIVOT (rotate: category x state):
+state                     Bihar  Delhi  Gujarat  Haryana  Kerala
+court_type                                                      
+Fast Track Special Court   0.40   0.24     0.52     0.27    0.26
+Magistrate Court           0.67   0.50     0.70     0.48    0.65
+POCSO Special Court        0.49   0.35     0.63     0.43    0.45
+Sessions Court             0.73   0.49     0.86     0.69    0.65
+
+================================================================================
+10. LEAKAGE-FREE scikit-learn PIPELINE
+================================================================================
+Numeric features : ['adjournments', 'witnesses', 'caseload_per_judge', 'vacancy_pct', 'judges_per_million']
+Categorical      : ['court_type', 'crime_category', 'stage', 'accused_absconding', 'forensic_report_pending', 'state']
+Excluded (leakage/redundant): ['age_days', 'age_months', 'filed_year', 'age_months']
+LogisticRegression: CV AUC=0.780+/-0.010  F1=0.725
+RandomForest: CV AUC=0.771+/-0.006  F1=0.724
+
+Hold-out test (RandomForest):  AUC = 0.75
+              precision    recall  f1-score   support
+
+           0      0.604     0.703     0.650       853
+           1      0.749     0.657     0.700      1147
+
+    accuracy                          0.677      2000
+   macro avg      0.676     0.680     0.675      2000
+weighted avg      0.687     0.677     0.679      2000
+
+Confusion matrix:
+ [[600 253]
+ [393 754]]
+
+Top drivers:
+ caseload_per_judge                     0.150
+forensic_report_pending_Yes            0.089
+forensic_report_pending_No             0.088
+witnesses                              0.083
+vacancy_pct                            0.082
+adjournments                           0.082
+court_type_Sessions Court              0.059
+court_type_Fast Track Special Court    0.058
+
+================================================================================
+11. ONE-WAY ANOVA
+================================================================================
+H0: mean age_days is equal across all 'court_type' groups
+F = 145.67, p = 6.63e-92 -> REJECT H0
+
+================================================================================
+12. EDA CHARTS saved to output/topic29
+================================================================================
+Saved 01_hist_ecdf, 02_box_violin, 03_correlation, 04_scree
+
+================================================================================
+13. EXECUTIVE DASHBOARD
+================================================================================
+Saved output/topic29/dashboard.png

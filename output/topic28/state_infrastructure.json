@@ -1,0 +1,121 @@
+{
+ "states": [
+  {
+   "name": "Uttar Pradesh",
+   "code": "UP",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 5,
+    "special_courts": 56
+   }
+  },
+  {
+   "name": "Delhi",
+   "code": "DL",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 3,
+    "special_courts": 57
+   }
+  },
+  {
+   "name": "Haryana",
+   "code": "HR",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 5,
+    "special_courts": 8
+   }
+  },
+  {
+   "name": "Rajasthan",
+   "code": "RJ",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 4,
+    "special_courts": 42
+   }
+  },
+  {
+   "name": "Madhya Pradesh",
+   "code": "MP",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 3,
+    "special_courts": 23
+   }
+  },
+  {
+   "name": "Maharashtra",
+   "code": "MH",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 3,
+    "special_courts": 44
+   }
+  },
+  {
+   "name": "Kerala",
+   "code": "KL",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 6,
+    "special_courts": 30
+   }
+  },
+  {
+   "name": "Tamil Nadu",
+   "code": "TN",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 4,
+    "special_courts": 49
+   }
+  },
+  {
+   "name": "West Bengal",
+   "code": "WB",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 7,
+    "special_courts": 53
+   }
+  },
+  {
+   "name": "Bihar",
+   "code": "BR",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 6,
+    "special_courts": 27
+   }
+  },
+  {
+   "name": "Gujarat",
+   "code": "GJ",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 2,
+    "special_courts": 24
+   }
+  },
+  {
+   "name": "Punjab",
+   "code": "PB",
+   "reported_year": 2022,
+   "infrastructure": {
+    "fsl_labs": 1,
+    "special_courts": 40
+   }
+  },
+  {
+   "name": "Uttar Pradesh",
+   "code": "UP",
+   "reported_year": 2020,
+   "infrastructure": {
+    "fsl_labs": 1,
+    "special_courts": 4
+   }
+  }
+ ]
+}

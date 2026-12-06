@@ -1,0 +1,121 @@
+{
+ "states": [
+  {
+   "name": "Uttar Pradesh",
+   "code": "UP",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 37.66458398167768,
+    "judges_per_million": 24.234780995837482
+   }
+  },
+  {
+   "name": "Delhi",
+   "code": "DL",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 7.275026680292183,
+    "judges_per_million": 19.663800494138677
+   }
+  },
+  {
+   "name": "Haryana",
+   "code": "HR",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 17.08539120181134,
+    "judges_per_million": 20.267712638479605
+   }
+  },
+  {
+   "name": "Rajasthan",
+   "code": "RJ",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 20.9139854175433,
+    "judges_per_million": 21.71229177735554
+   }
+  },
+  {
+   "name": "Madhya Pradesh",
+   "code": "MP",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 35.81155430485887,
+    "judges_per_million": 14.853054781090789
+   }
+  },
+  {
+   "name": "Maharashtra",
+   "code": "MH",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 17.516605395578825,
+    "judges_per_million": 19.06965661679407
+   }
+  },
+  {
+   "name": "Kerala",
+   "code": "KL",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 19.836057407320236,
+    "judges_per_million": 18.365295720275512
+   }
+  },
+  {
+   "name": "Tamil Nadu",
+   "code": "TN",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 37.521188180032546,
+    "judges_per_million": 10.019941512756091
+   }
+  },
+  {
+   "name": "West Bengal",
+   "code": "WB",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 19.843884621769053,
+    "judges_per_million": 19.70340896107414
+   }
+  },
+  {
+   "name": "Bihar",
+   "code": "BR",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 26.53855374904787,
+    "judges_per_million": 18.59361244587106
+   }
+  },
+  {
+   "name": "Gujarat",
+   "code": "GJ",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 39.30548060951967,
+    "judges_per_million": 10.375337862590335
+   }
+  },
+  {
+   "name": "Punjab",
+   "code": "PB",
+   "reported_year": 2023,
+   "judiciary": {
+    "vacancy_pct": 17.708208416279728,
+    "judges_per_million": 8.040542672460171
+   }
+  },
+  {
+   "name": "Rajasthan",
+   "code": "RJ",
+   "reported_year": 2019,
+   "judiciary": {
+    "vacancy_pct": 5.0,
+    "judges_per_million": 25.0
+   }
+  }
+ ]
+}
