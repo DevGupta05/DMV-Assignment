@@ -5,8 +5,8 @@
    "code": "UP",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 5,
-    "special_courts": 56
+    "fsl_labs": 7,
+    "special_courts": 26
    }
   },
   {
@@ -14,8 +14,8 @@
    "code": "DL",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 3,
-    "special_courts": 57
+    "fsl_labs": 1,
+    "special_courts": 14
    }
   },
   {
@@ -24,7 +24,7 @@
    "reported_year": 2022,
    "infrastructure": {
     "fsl_labs": 5,
-    "special_courts": 8
+    "special_courts": 40
    }
   },
   {
@@ -32,8 +32,8 @@
    "code": "RJ",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 4,
-    "special_courts": 42
+    "fsl_labs": 9,
+    "special_courts": 53
    }
   },
   {
@@ -41,8 +41,8 @@
    "code": "MP",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 3,
-    "special_courts": 23
+    "fsl_labs": 2,
+    "special_courts": 16
    }
   },
   {
@@ -50,8 +50,8 @@
    "code": "MH",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 3,
-    "special_courts": 44
+    "fsl_labs": 4,
+    "special_courts": 38
    }
   },
   {
@@ -59,8 +59,8 @@
    "code": "KL",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 6,
-    "special_courts": 30
+    "fsl_labs": 9,
+    "special_courts": 22
    }
   },
   {
@@ -68,8 +68,8 @@
    "code": "TN",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 4,
-    "special_courts": 49
+    "fsl_labs": 7,
+    "special_courts": 18
    }
   },
   {
@@ -77,8 +77,8 @@
    "code": "WB",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 7,
-    "special_courts": 53
+    "fsl_labs": 3,
+    "special_courts": 14
    }
   },
   {
@@ -86,8 +86,8 @@
    "code": "BR",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 6,
-    "special_courts": 27
+    "fsl_labs": 1,
+    "special_courts": 33
    }
   },
   {
@@ -95,8 +95,8 @@
    "code": "GJ",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 2,
-    "special_courts": 24
+    "fsl_labs": 6,
+    "special_courts": 56
    }
   },
   {
@@ -104,8 +104,8 @@
    "code": "PB",
    "reported_year": 2022,
    "infrastructure": {
-    "fsl_labs": 1,
-    "special_courts": 40
+    "fsl_labs": 5,
+    "special_courts": 16
    }
   },
   {
